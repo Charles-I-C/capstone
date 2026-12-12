@@ -1,0 +1,27 @@
+{
+  "name": "meridian-operations-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "lab:provision": "node scripts/provision.mjs",
+    "lab:provision-five": "node scripts/provision-five.mjs",
+    "lab:reset": "node scripts/reset.mjs",
+    "lab:verify-isolation": "node scripts/verify-isolation.mjs",
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/modules/tickets/access-control.js && node --check src/modules/search/query.js",
+    "test": "node --test test/*.test.js",
+    "test:baseline": "node --test test/baseline.test.js",
+    "test:remediation": "node --test test/remediation.test.js",
+    "test:integration": "node --test test/integration.test.js"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "sql.js": "1.13.0"
+  }
+}
+

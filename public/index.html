@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Meridian Operations Desk</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <section id="loginView" class="auth-layout" aria-labelledby="loginTitle">
+    <aside class="auth-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V7l-8-4Zm0 2.2 5.8 2.9v3.8c0 3.7-2.3 6.3-5.8 7.1-3.5-.8-5.8-3.4-5.8-7.1V8.1L12 5.2Z"/><path d="M10.6 14.8 7.8 12l1.4-1.4 1.4 1.4 3.7-3.7 1.4 1.4-5.1 5.1Z"/></svg>
+      </div>
+      <div>
+        <p class="auth-kicker">Meridian</p>
+        <h2>Operations Desk</h2>
+      </div>
+      <div class="auth-copy">
+        <p class="auth-overline">Secure operations workspace</p>
+        <h1>One place for coordinated investigation and response.</h1>
+        <p>Review support activity, correlate findings, and keep your assigned exercise on track.</p>
+      </div>
+      <div class="auth-instance">
+        <span class="status-dot"></span>
+        <div>
+          <span>Active environment</span>
+          <strong id="authInstanceLabel">Loading instance</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <div class="brand-mark small" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V7l-8-4Z"/></svg>
+          </div>
+          <strong>Meridian</strong>
+        </div>
+        <p class="section-kicker">Welcome back</p>
+        <h1 id="loginTitle">Sign in to your workspace</h1>
+        <p class="auth-description">Enter the credentials assigned to your training instance.</p>
+        <form id="loginForm" class="login-form">
+          <label for="username">Username</label>
+          <div class="input-shell">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
+            <input id="username" name="username" autocomplete="username" maxlength="80" placeholder="Enter username" required>
+          </div>
+          <label for="password">Password</label>
+          <div class="input-shell">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="160" placeholder="Enter password" required>
+          </div>
+          <button type="submit" class="primary-button login-button">
+            <span>Sign in</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <p id="loginStatus" class="status" role="status"></p>
+        </form>
+        <div class="training-note" role="note">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <p><strong>Training environment</strong><br>Intentionally vulnerable local training application. Use only your assigned instance.</p>
+        </div>
+      </div>
+      <p class="auth-footer"><span>Meridian Operations Desk</span><span>Local Training Environment</span></p>
+    </main>
+  </section>
+
+  <div id="appView" class="app-shell" hidden>
+    <button id="sidebarBackdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V7l-8-4Z"/></svg>
+        </div>
+        <div>
+          <strong>Meridian</strong>
+          <span>Operations Desk</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary">
+        <p class="nav-label">Workspace</p>
+        <button type="button" class="nav-item active" data-view="workspace">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="tickets">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18M8 13h8M8 16h5"/></svg>
+          <span>Tickets</span>
+        </button>
+        <button type="button" class="nav-item" data-view="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <span>Search</span>
+        </button>
+        <button type="button" class="nav-item red-only" data-view="findings">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>Findings</span>
+        </button>
+        <button type="button" class="nav-item blue-only" data-view="blue">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+          <span>Blue alerts</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="environment-card">
+          <div class="environment-row"><span class="status-dot"></span><span>Environment</span></div>
+          <strong id="instanceLabel">Loading instance</strong>
+          <small>Local training network</small>
+        </div>
+        <button id="logoutButton" type="button" class="logout-button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-shell">
+      <header class="topbar">
+        <button id="menuButton" class="icon-button menu-button" type="button" aria-label="Open navigation" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="topbar-context">
+          <span id="roleLabel">Workspace</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="versionButton" class="version-button" type="button" aria-haspopup="dialog">
+            <span class="version-dot"></span>
+            <span id="versionText">v1.0.0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <div class="page-heading">
+          <div>
+            <p class="page-kicker">Operations</p>
+            <h1 id="pageTitle">Workspace overview</h1>
+          </div>
+          <div class="training-chip">
+            <span class="status-dot"></span>
+            <span>Training instance</span>
+          </div>
+        </div>
+
+        <section id="workspacePanel" class="view-panel">
+          <div class="metric-grid">
+            <article class="metric-card">
+              <div class="metric-icon blue"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18M8 13h8M8 16h5"/></svg></div>
+              <div><span>Open tickets</span><strong>3</strong><small>Across this environment</small></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-icon amber"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></div>
+              <div><span>Active alerts</span><strong id="workspaceEventCount">—</strong><small>Blue event timeline</small></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-icon green"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
+              <div><span>System status</span><strong>Operational</strong><small>Local services available</small></div>
+            </article>
+          </div>
+
+          <div class="workspace-grid">
+            <article class="content-card">
+              <div class="card-header">
+                <div><p class="card-kicker">Current session</p><h2>Workspace activity</h2></div>
+                <span class="badge neutral">Live</span>
+              </div>
+              <div class="activity-list">
+                <div class="activity-row"><span class="activity-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></span><div><strong>Review assigned scope</strong><p>Confirm the route and evidence required for this exercise.</p></div></div>
+                <div class="activity-row"><span class="activity-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8l-6-6Z"/><path d="M14 2v6h6"/></svg></span><div><strong>Record findings</strong><p>Keep impact, evidence, and retest details in one place.</p></div></div>
+                <div class="activity-row"><span class="activity-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Complete the retest</strong><p>Verify both the negative case and normal use control.</p></div></div>
+              </div>
+            </article>
+
+            <article class="content-card">
+              <div class="card-header">
+                <div><p class="card-kicker">Environment</p><h2>Instance details</h2></div>
+              </div>
+              <dl class="detail-list">
+                <div><dt>Instance</dt><dd id="workspaceInstance">—</dd></div>
+                <div><dt>Role</dt><dd id="workspaceRole">—</dd></div>
+                <div><dt>Network</dt><dd>Loopback</dd></div>
+                <div><dt>Data scope</dt><dd>Isolated</dd></div>
+              </dl>
+            </article>
+          </div>
+        </section>
+
+        <section id="ticketsPanel" class="view-panel" hidden>
+          <div class="card-header panel-header">
+            <div><p class="card-kicker">Service desk</p><h2>Support tickets</h2></div>
+            <span class="badge neutral">Synthetic records</span>
+          </div>
+          <div id="ticketList" class="table-wrap"></div>
+        </section>
+
+        <section id="searchPanel" class="view-panel" hidden>
+          <div class="card-header panel-header">
+            <div><p class="card-kicker">Inventory</p><h2>Asset search</h2></div>
+          </div>
+          <div class="search-layout">
+            <form id="searchForm" class="search-form">
+              <label for="searchQuery">Search assets</label>
+              <div class="search-input-shell">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input id="searchQuery" name="q" maxlength="60" placeholder="Search by asset name">
+              </div>
+              <label class="checkbox-row"><input id="patchToggle" type="checkbox"><span>Use patched query</span></label>
+              <button type="submit" class="primary-button">Search assets</button>
+            </form>
+            <aside class="defense-card">
+              <span class="defense-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V7l-8-4Z"/></svg></span>
+              <div><strong>Search controls</strong><p>Results are limited to synthetic inventory records in this environment.</p></div>
+            </aside>
+          </div>
+          <p id="searchStatus" class="status" role="status"></p>
+          <div id="searchResults"></div>
+        </section>
+
+        <section id="findingsPanel" class="view-panel red-only" hidden>
+          <div class="card-header panel-header">
+            <div><p class="card-kicker">Red team</p><h2>Submit a finding</h2></div>
+          </div>
+          <form id="findingForm" class="finding-form">
+            <div class="form-grid">
+              <div><label for="findingTitle">Finding title</label><input id="findingTitle" maxlength="160" placeholder="Concise issue title" required></div>
+              <div><label for="findingFeature">Affected feature</label><input id="findingFeature" maxlength="160" placeholder="Route or feature" required></div>
+              <div><label for="findingCategory">Issue category</label><input id="findingCategory" maxlength="80" placeholder="Authorization, SQL, or other" required></div>
+            </div>
+            <label for="findingImpact">Impact statement</label>
+            <textarea id="findingImpact" maxlength="2000" placeholder="Describe the observed impact" required></textarea>
+            <label for="findingEvidence">Safe evidence summary</label>
+            <textarea id="findingEvidence" maxlength="2000" placeholder="Summarize evidence without sensitive payloads" required></textarea>
+            <label for="findingReproduction">Approved reproduction outline</label>
+            <textarea id="findingReproduction" maxlength="2000" placeholder="Record the approved reproduction steps" required></textarea>
+            <div class="form-actions"><button type="submit" class="primary-button">Submit finding</button></div>
+            <p id="findingStatus" class="status" role="status"></p>
+          </form>
+          <div class="finding-history">
+            <h3>Submitted findings</h3>
+            <div id="findingList"></div>
+          </div>
+          <form id="retestForm" class="finding-form">
+            <h3>Record retest</h3>
+            <div class="form-grid">
+              <div><label for="retestFindingId">Finding ID</label><input id="retestFindingId" maxlength="100" required></div>
+              <div><label for="retestResult">Final result</label><select id="retestResult" required><option value="fixed">Fixed</option><option value="partially_fixed">Partially fixed</option><option value="not_fixed">Not fixed</option></select></div>
+            </div>
+            <label for="negativeTest">Negative test result</label>
+            <textarea id="negativeTest" maxlength="2000" required></textarea>
+            <label for="positiveControl">Normal-use positive control</label>
+            <textarea id="positiveControl" maxlength="2000" required></textarea>
+            <label for="retestEvidence">Evidence summary</label>
+            <textarea id="retestEvidence" maxlength="2000" required></textarea>
+            <div class="form-actions"><button type="submit" class="primary-button">Record retest</button></div>
+            <p id="retestStatus" class="status" role="status"></p>
+          </form>
+        </section>
+
+        <section id="bluePanel" class="view-panel blue-only" hidden>
+          <div class="card-header panel-header">
+            <div><p class="card-kicker">Blue team</p><h2>Event timeline</h2></div>
+            <span id="streamStatus" class="badge neutral">Offline</span>
+          </div>
+          <p id="streamNote" class="stream-note" role="status">Connecting to this instance's event stream.</p>
+          <div id="eventList" class="event-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="supastarDialog" aria-labelledby="supastarTitle">
+    <div class="dialog-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></div>
+    <h2 id="supastarTitle">Developer signature</h2>
+    <p id="supastarMessage"></p>
+    <form method="dialog"><button class="primary-button">Close</button></form>
+  </dialog>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
