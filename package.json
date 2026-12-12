@@ -13,7 +13,7 @@
     "lab:reset": "node scripts/reset.mjs",
     "lab:verify-isolation": "node scripts/verify-isolation.mjs",
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/modules/tickets/access-control.js && node --check src/modules/search/query.js",
+    "check": "node --check src/server.js && node --check src/modules/tickets/access-control.js && node --check src/modules/search/query.js && node --check src/modules/operations/summary.js",
     "test": "node --test test/*.test.js",
     "test:baseline": "node --test test/baseline.test.js",
     "test:remediation": "node --test test/remediation.test.js",

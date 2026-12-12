@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import initSqlJs from "sql.js";
 import { vulnerableTicketRead } from "../src/modules/tickets/access-control.js";
 import { vulnerableSearch } from "../src/modules/search/query.js";
+import { baselineOperationsSummary } from "../src/modules/operations/summary.js";
 
 async function db() {
   const SQL = await initSqlJs();
@@ -27,4 +28,11 @@ test("baseline search demonstrates a bounded SQL interpolation exercise", async 
   const database = await db();
   const result = vulnerableSearch(database, "' OR 1=1 --");
   assert.equal(result.length, 2);
+});
+
+test("baseline operations summary does not enforce Instructor role", async () => {
+  const database = await db();
+  const result = baselineOperationsSummary(database);
+  assert.equal(result.syntheticTicketCount, 2);
+  assert.equal(result.syntheticAssetCount, 2);
 });

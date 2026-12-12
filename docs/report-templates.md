@@ -29,3 +29,11 @@
 - Positive control result:
 - Final status:
 - Evidence:
+
+## Three-challenge team completion
+
+- Ticket finding ID and retest:
+- Search finding ID and retest:
+- Operations finding ID and retest:
+- Blue check run ID and timestamp:
+- Final all-challenges status:

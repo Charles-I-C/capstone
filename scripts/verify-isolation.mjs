@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -39,6 +40,22 @@ async function login(base, username, password) {
   });
   if (!response.ok) throw new Error(`Login failed for ${username}: ${response.status}`);
   return response.headers.get("set-cookie")?.split(";")[0];
+}
+
+function passwordHash(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const digest = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `scrypt$${salt}$${digest}`;
+}
+
+for (const instance of ["CAP-51", "CAP-52"]) {
+  const dir = path.join(root, "data", instance);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "accounts.json"), JSON.stringify({
+    redPasswordHash: passwordHash("red-pass"),
+    bluePasswordHash: passwordHash("blue-pass"),
+    instructorPasswordHash: passwordHash("instructor-pass")
+  }));
 }
 
 const a = startInstance("CAP-51", 3151);

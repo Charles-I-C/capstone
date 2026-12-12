@@ -1,0 +1,15 @@
+node_modules/
+docs/
+data/
+*.sqlite
+*.log
+test-results/
+coverage/
+.env
+.env.*
+*.csv
+*attendance*.csv
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

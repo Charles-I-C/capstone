@@ -2,7 +2,7 @@
 
 Baseline on 12 December 2026:
 
-- Repository: no existing Git repository or application package was present.
+- Repository: the existing GitHub worktree was moved from a nested `capstone/` directory to the repository root.
 - Node: v24.20.0
 - pnpm: 12.3.4
 - Existing package scripts: none
@@ -13,7 +13,7 @@ Baseline on 12 December 2026:
 Verification on 12 December 2026:
 
 - `pnpm check`: passed
-- `pnpm test`: passed, 5 tests
+- `pnpm test`: passed, 7 tests
 - `pnpm install --frozen-lockfile`: passed
 - `pnpm audit --prod`: no known vulnerabilities found
 - Provisioned and started `CAP-01` on `127.0.0.1:3101`; live health, login, owner allow,
@@ -34,4 +34,19 @@ Verification on 12 December 2026:
 - Final `pnpm check`: passed.
 - Final `pnpm audit --prod`: no known vulnerabilities found.
 - Responsive UI refinement: added tablet breakpoints, mobile navigation backdrop, Escape/resize closing, compact small-screen cards and forms, sticky mobile actions, and horizontal-safe tables.
+- App package and scripts moved to the repository root.
+- Added Challenge C function-level authorization and the live operations-summary route.
+- Removed `?patch=1` and the patch checkbox from student routes.
+- Provisioned account files now store password hashes rather than plaintext passwords.
+- `pnpm test`: passed, 7 tests after the three-challenge migration.
+- Live hash-only provision/start smoke test passed on `CAP-97:3197`: health, ticket baseline 200,
+  ordinary search result count 2, Red Operations summary baseline 200, and Blue checks `failed`.
+- Full browser rehearsal passed on `CAP-01:3101`: Red baseline, three findings, Blue login,
+  acknowledgement, live source patch, Blue checks passed, and all three Red retests verified.
+- Five-instance probe passed for CAP-01 through CAP-05: each health identity was separate,
+  event IDs stayed in their instance, findings stayed isolated, Red could not read Blue events,
+  and cross-instance reset returned 400.
+- Clean-copy install/provision/start passed on a disposable local copy; root package commands
+  and hash-only provisioning were verified.
+- Final root suite: 7 tests passed after fail-closed provisioning and Blue-check status guard fixes.
 - Kali/Linux, full browser accessibility automation, and formal WCAG conformance were not run.

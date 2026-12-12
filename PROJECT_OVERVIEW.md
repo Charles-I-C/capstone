@@ -16,6 +16,7 @@ and ask Red Team learners to repeat the original and normal-use tests.
 - Structured Red findings and Blue event timelines.
 - A benign Supastar developer-signature dialog.
 - Local provisioning and reset commands for instructors.
+- Three bounded challenges: ticket ownership, fixed-schema search, and function-level authorization.
 
 ## Safety
 

@@ -12,6 +12,7 @@ Instructor provisioning/reset is an OS command rather than a browser route.
 
 - `src/modules/tickets/access-control.js` contains the baseline and patched object-authorization functions.
 - `src/modules/search/query.js` contains the baseline interpolation and patched bound-parameter functions.
+- `src/modules/operations/summary.js` contains the baseline and Instructor-only function authorization functions.
 - Both operate on synthetic data and fixed schemas only.
 
 ## Events

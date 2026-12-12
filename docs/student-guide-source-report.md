@@ -9,9 +9,10 @@ Meridian is a local Express web app for a fictional support desk. It uses synthe
 
 - **Red goal — Verified from source:** as the `red` account, identify a bounded ticket-authorization issue and test the fixed asset-search route; submit a finding and later record a retest.
 - **Blue goal — Verified from source:** review safe event summaries, acknowledge an event, and inspect the server-side challenge handlers.
-- **Challenge 1: ticket object authorization.** The baseline route retrieves a ticket by ID without checking ownership; the patched handler checks ownership for Red. Implementations are `vulnerableTicketRead` and `patchedTicketRead` in [`access-control.js`](../src/modules/tickets/access-control.js). The route chooses between them based on `?patch=1` in [`server.js`](../src/server.js).
-- **Challenge 2: SQL injection in fixed asset search.** The baseline interpolates `q` into a fixed query; the patched handler uses a bound parameter. Both are in [`query.js`](../src/modules/search/query.js). Search is limited to 60 input characters and 20 results. The route also chooses baseline or patched behavior using `?patch=1` in [`server.js`](../src/server.js).
-- **Important behavior distinction — Verified from source:** the “Use patched query” checkbox and `?patch=1` select prewritten secure handlers. They do **not** apply a Blue code patch or prove that Blue changed the source. Authentication/session features are present as app foundations; a separate authentication exploit challenge is **not found**.
+- **Challenge 1: ticket object authorization.** The live `readTicket` export begins in baseline form and retrieves another owner's ticket; Blue replaces it with server-side ownership enforcement in [`access-control.js`](../src/modules/tickets/access-control.js).
+- **Challenge 2: SQL injection in fixed asset search.** The live `searchAssets` export begins with bounded interpolation; Blue replaces it with a fixed SQL shape and bound parameter in [`query.js`](../src/modules/search/query.js).
+- **Challenge 3: function-level authorization.** The live `operationsSummary` export begins by allowing Red to read the synthetic Instructor summary; Blue replaces it with an Instructor-only server guard in [`operations/summary.js`](../src/modules/operations/summary.js).
+- **Important behavior distinction — Verified from source:** no patch checkbox or `?patch=1` route remains. Blue must edit the live export used by the route and rerun the Blue check runner.
 - **Rate limit — Verified from source:** search allows five requests per 30-second window per username; the next request returns `429` and `Retry-After`. It emits a `RATE_LIMITED` event, not a successful-search event. It is not a fix for either challenge.
 - **Identity and Easter egg — Verified from source:** server accounts have Red, Blue, and Instructor roles. The server assigns an instance ID such as `CAP-01`. The footer version control reveals “Supastar” and inserts that instance ID; the phrase is in client code, so it is not a secret or credential. See [`app.js`](../public/js/app.js).
 
@@ -56,7 +57,7 @@ pnpm lab:provision -- --instance CAP-01
 
 The command creates `capstone/data/CAP-01/accounts.json` with random role passwords and prints them to the instructor’s console. The instructor should distribute them securely. Do not paste passwords into findings, screenshots, or shared chat. Re-running provisioning generates new passwords; distribute the new credentials to the pair.
 
-**Verified from source:** if the account file is absent, source code has fallback demo passwords `red-pass`, `blue-pass`, and `instructor-pass`. These are unsuitable for class distribution. Provision the instance first and use its generated credentials.
+**Verified from source:** starting an unprovisioned instance fails closed and requires provisioning. Provisioning stores password hashes and shows fresh role passwords once. Use the generated credentials only in the local pair.
 
 ### Start, health check, stop, and reset
 
@@ -136,13 +137,13 @@ Use only the instructor-assigned local URL and synthetic records, as required by
    Open:
 
    ```text
-   http://127.0.0.1:3101/api/tickets/102?patch=1
+   http://127.0.0.1:3101/api/tickets/102
    ```
 
-   **Expected:** HTTP 403. Also test the positive control `.../api/tickets/101?patch=1`, which should return Red’s own synthetic ticket. **Important:** this URL parameter selects a prewritten handler; it does not mean Blue has patched the source.
+   **Expected after Blue’s source edit:** HTTP 403. Also test positive control `.../api/tickets/101`, which should return Red’s own synthetic ticket. The URL no longer selects a separate patch mode.
 
 5. **Test the fixed asset search.**  
-   Select **Search**. Search ordinary term `Notebook` first. The code seeds two matching synthetic assets. The baseline regression test contains the bounded injection-shaped string `' OR 1=1 --`; use it only in this assigned local app if the instructor has approved that test. With the patch checkbox off, the test expects two rows; with **Use patched query** on, it expects zero for that string. Ordinary `Notebook` search should still return two rows in patched mode. Record term category and result count, not session data.
+   Select **Search**. Search ordinary term `Notebook` first. The code seeds two matching synthetic assets. The baseline regression test contains the bounded injection-shaped string `' OR 1=1 --`; use it only in this assigned local app if the instructor has approved that test. In baseline mode it demonstrates query influence; after Blue edits the live `searchAssets` export, it should return zero rows and ordinary `Notebook` should still return two. Record term category and result count, not session data.
 
    **Verified from source:** successful search results do not create an alert. The event appears for this feature only if its limiter returns `429`.
 
@@ -173,22 +174,22 @@ Use only the instructor-assigned local URL and synthetic records, as required by
    - Search route selection: [`server.js`](../src/server.js).
 
 5. **Patch reality check.**  
-   **Not found / needs instructor confirmation:** no Blue UI action changes the code or permanently selects the patched function. Acknowledging an event and the `PATCH /api/blue/findings/:id/status` API change triage state only; they do not fix either vulnerability. The UI does not expose that status API. The checkbox selects the existing patched handler for one request. A real Blue code-patch exercise therefore needs a defined manual edit workflow and confirmation that the server uses the patched handler without relying on `?patch=1`.
+   **Verified from source:** Blue’s UI does not edit source automatically. Acknowledging an event and changing finding status are triage actions only. Blue edits the live exports manually, restarts the server, and runs the fixed Blue check runner. That runner calls `readTicket`, `searchAssets`, and `operationsSummary`, the same live functions used by the routes.
 
 6. **Tests Blue can run.**  
    `pnpm test:remediation` runs in-memory handler tests for owner/other-owner behavior and patched search behavior. The full integration suite also exercises endpoints, finding submission, acknowledgement, retest, and limiter; however, it writes to `capstone/data/CAP-01/app.sqlite`, and was not run in this inspection. None of these tests prove that a student’s source edit has become the default behavior unless that route behavior is changed and tested.
 
 ## 6. Red retest and completion evidence
 
-- **Negative ticket test:** `GET /api/tickets/102?patch=1` should return 403.
-- **Positive ticket control:** `GET /api/tickets/101?patch=1` should return 200.
+- **Negative ticket test:** `GET /api/tickets/102` should return 403 after the live source edit.
+- **Positive ticket control:** `GET /api/tickets/101` should return 200.
 - **Negative search test:** in patched mode, the approved test string returns zero rows.
 - **Positive search control:** `Notebook` returns the two synthetic matches.
 - **Verified from source:** Findings UI provides a retest form requiring finding ID, result (`fixed`, `partially_fixed`, `not_fixed`), negative test, positive control, and evidence. The server stores a `retest_records` row and changes finding status to `verified` if fixed, otherwise `unresolved`. Both partial and not-fixed map to unresolved. There is no retest-history read API or export.
 - **Verified from source:** finding IDs are generated and can be listed for the Red reporter. Event IDs are generated by the server, but the Blue UI does not render them.
 - No screenshot upload, file attachment, downloadable report, or portfolio export is implemented.
 - **Described in existing documentation only:** the planning report asks for a Red finding, Blue patch note, retest record, team timeline, and individual reflection. [`report-templates.md`](./report-templates.md) currently covers Red finding, Blue response, and retest fields only; the app has no individual reflection or team-timeline form.
-- Evidence of a genuine source fix would require the relevant route to use the patched handler by default, the baseline exploit case to fail, and the positive control to continue working. Acknowledgement, a triage status, or `?patch=1` alone is not proof of a code patch.
+- Evidence of a genuine source fix requires the relevant route to use the live edited export, the baseline exploit case to fail, and the positive control to continue working. Acknowledgement or triage status alone is not proof of a code patch.
 
 ## 7. Instance isolation and reset
 

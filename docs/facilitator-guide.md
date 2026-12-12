@@ -4,8 +4,7 @@
 
 1. Provision one process for each pair:
    `pnpm lab:provision -- --instance CAP-01`
-   For a five-pair exercise, run:
-   `pnpm lab:provision-five`
+   For a five-pair exercise, run `pnpm lab:provision-five`.
 2. Distribute the generated account file credentials through a secure local channel.
 3. Start each instance on a separate loopback port.
 4. Verify `GET /health` identifies the assigned instance and mode.

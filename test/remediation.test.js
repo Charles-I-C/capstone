@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import initSqlJs from "sql.js";
 import { patchedTicketRead } from "../src/modules/tickets/access-control.js";
 import { patchedSearch } from "../src/modules/search/query.js";
+import { patchedOperationsSummary } from "../src/modules/operations/summary.js";
 
 async function db() {
   const SQL = await initSqlJs();
@@ -28,4 +29,12 @@ test("patched search blocks injection shape and preserves ordinary search", asyn
   assert.equal(patchedSearch(database, "' OR 1=1 --").length, 0);
   const ordinary = patchedSearch(database, "Notebook");
   assert.equal(ordinary.length, 2);
+});
+
+test("patched operations summary allows Instructor and denies Red", async () => {
+  const database = await db();
+  const red = { id: 1, role: "red", username: "red1" };
+  const instructor = { id: 3, role: "instructor", username: "instructor1" };
+  assert.equal(patchedOperationsSummary(database, red), null);
+  assert.equal(patchedOperationsSummary(database, instructor).scope, "synthetic-fake-data");
 });

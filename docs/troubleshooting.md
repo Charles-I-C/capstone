@@ -1,5 +1,7 @@
 # Troubleshooting
 
+Run commands from the repository root, not a `capstone/` subdirectory.
+
 ## Node or pnpm mismatch
 
 Run the pinned versions and install from the lockfile:

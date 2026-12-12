@@ -184,6 +184,17 @@ tbody tr:hover td { background: #fafcff; }
 .finding-history h3, .finding-form h3 { margin: 0 0 12px; font-size: 14px; }
 .finding-history-list { display: grid; gap: 8px; }
 .finding-history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fff; }
+.completion-card { margin-top: 12px; }
+.completion-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px 16px; }
+.completion-row { display: grid; gap: 4px; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.completion-row span { color: var(--text-soft); font-size: 12px; }
+.hint-panel, .blue-remediation { margin: 12px 16px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #f8fafc; }
+.hint-panel h3, .blue-remediation h3 { margin: 0 0 8px; font-size: 14px; }
+.hint-panel p, .blue-remediation p { margin: 8px 0; color: var(--text-soft); }
+.blue-actions { display: flex; gap: 8px; padding: 12px 16px 0; }
+.operations-layout { display: grid; gap: 8px; padding: 16px; }
+.operations-layout .primary-button { width: fit-content; }
+.code-result { min-height: 64px; margin: 0 16px 16px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #0f172a; color: #e2e8f0; overflow-x: auto; }
 .form-actions { display: flex; justify-content: flex-end; margin-top: 4px; }
 .form-actions .primary-button { padding: 0 14px; }
 
@@ -257,6 +268,7 @@ dialog .primary-button { width: 100%; }
   .event-card { grid-template-columns: 1fr; }
   .event-card p:last-child { grid-column: 1; }
   .event-actions { justify-content: flex-start; }
+  .completion-list { grid-template-columns: 1fr; }
   .finding-history-row { align-items: flex-start; flex-direction: column; }
   .panel-header { height: auto; min-height: 72px; padding-block: 12px; }
   .table-wrap { padding-inline: 12px; }

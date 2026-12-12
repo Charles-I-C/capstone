@@ -67,7 +67,6 @@
       <p class="auth-footer"><span>Meridian Operations Desk</span><span>Local Training Environment</span></p>
     </main>
   </section>
-
   <div id="appView" class="app-shell" hidden>
     <button id="sidebarBackdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
     <aside class="sidebar">
@@ -94,6 +93,10 @@
         <button type="button" class="nav-item" data-view="search">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <span>Search</span>
+        </button>
+        <button type="button" class="nav-item" data-view="operations">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>
+          <span>Operations</span>
         </button>
         <button type="button" class="nav-item red-only" data-view="findings">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
@@ -187,6 +190,14 @@
               </dl>
             </article>
           </div>
+          <article class="content-card completion-card">
+            <div class="card-header">
+              <div><p class="card-kicker">Pair completion</p><h2>All-challenges status</h2></div>
+            </div>
+            <div id="completionStatus" class="completion-list">
+              <p>Sign in to load challenge findings and retest status.</p>
+            </div>
+          </article>
         </section>
 
         <section id="ticketsPanel" class="view-panel" hidden>
@@ -195,6 +206,11 @@
             <span class="badge neutral">Synthetic records</span>
           </div>
           <div id="ticketList" class="table-wrap"></div>
+          <div class="hint-panel">
+            <h3>Ticket hint</h3>
+            <p id="ticketHintText">Starting question: Compare which tickets appear in your list with which ticket details your account can request. What happens when the record ID changes?</p>
+            <button id="ticketNextHint" type="button" class="secondary-button">Next hint</button>
+          </div>
         </section>
 
         <section id="searchPanel" class="view-panel" hidden>
@@ -208,7 +224,6 @@
                 <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
                 <input id="searchQuery" name="q" maxlength="60" placeholder="Search by asset name">
               </div>
-              <label class="checkbox-row"><input id="patchToggle" type="checkbox"><span>Use patched query</span></label>
               <button type="submit" class="primary-button">Search assets</button>
             </form>
             <aside class="defense-card">
@@ -218,6 +233,27 @@
           </div>
           <p id="searchStatus" class="status" role="status"></p>
           <div id="searchResults"></div>
+          <div class="hint-panel">
+            <h3>Search hint</h3>
+            <p id="searchHintText">Starting question: Compare an ordinary search with the app-provided boundary test. Does the input remain a value, or affect the query?</p>
+            <button id="searchNextHint" type="button" class="secondary-button">Next hint</button>
+          </div>
+        </section>
+
+        <section id="operationsPanel" class="view-panel" hidden>
+          <div class="card-header panel-header">
+            <div><p class="card-kicker">Challenge C</p><h2>Operations summary</h2></div>
+          </div>
+          <div class="operations-layout">
+            <button id="operationsTest" type="button" class="primary-button">Run operations summary test</button>
+            <p id="operationsStatus" class="status" role="status"></p>
+            <pre id="operationsResult" class="code-result"></pre>
+          </div>
+          <div class="hint-panel">
+            <h3>Progressive help</h3>
+            <p id="hintText">Starting question: This operation is intended for a particular role. Compare what Red can invoke with what the server should allow.</p>
+            <button id="nextHint" type="button" class="secondary-button">Next hint</button>
+          </div>
         </section>
 
         <section id="findingsPanel" class="view-panel red-only" hidden>
@@ -229,7 +265,10 @@
               <div><label for="findingTitle">Finding title</label><input id="findingTitle" maxlength="160" placeholder="Concise issue title" required></div>
               <div><label for="findingFeature">Affected feature</label><input id="findingFeature" maxlength="160" placeholder="Route or feature" required></div>
               <div><label for="findingCategory">Issue category</label><input id="findingCategory" maxlength="80" placeholder="Authorization, SQL, or other" required></div>
+              <div><label for="findingChallenge">Challenge</label><select id="findingChallenge"><option value="ticket">Ticket</option><option value="search">Search</option><option value="operations">Operations</option></select></div>
             </div>
+            <label for="findingEvent">Matching event</label>
+            <select id="findingEvent"><option value="">Select a safe event</option></select>
             <label for="findingImpact">Impact statement</label>
             <textarea id="findingImpact" maxlength="2000" placeholder="Describe the observed impact" required></textarea>
             <label for="findingEvidence">Safe evidence summary</label>
@@ -266,6 +305,20 @@
             <span id="streamStatus" class="badge neutral">Offline</span>
           </div>
           <p id="streamNote" class="stream-note" role="status">Connecting to this instance's event stream.</p>
+          <div class="blue-actions">
+            <button id="runBlueChecks" type="button" class="primary-button">Run Blue checks</button>
+            <button id="resetPreview" type="button" class="secondary-button">Reset this instance</button>
+          </div>
+          <p id="blueStatus" class="status" role="status"></p>
+          <div class="blue-remediation">
+            <h3>Blue source-edit task</h3>
+            <ul>
+              <li>Ticket: edit `readTicket` in `src/modules/tickets/access-control.js`; require ownership for Red and keep Blue/Instructor policy intentional.</li>
+              <li>Search: edit `searchAssets` in `src/modules/search/query.js`; keep SQL fixed and bind the search value.</li>
+              <li>Operations: edit `operationsSummary` in `src/modules/operations/summary.js`; allow only Instructor.</li>
+            </ul>
+            <p>After editing, stop and restart the server. Then run Blue checks. <code>pnpm test:remediation</code> is also a local unit check.</p>
+          </div>
           <div id="eventList" class="event-list"></div>
         </section>
       </div>

@@ -16,3 +16,8 @@ export function patchedTicketRead(db, ticketId, actor) {
   return rows.length ? rows[0].values : [];
 }
 
+// Blue edits this live export; the route and Blue check runner call the same function.
+export function readTicket(db, ticketId, actor) {
+  return patchedTicketRead(db, ticketId, actor);
+}
+

@@ -20,13 +20,18 @@ function showView(name) {
     workspace: "Workspace overview",
     tickets: "Support tickets",
     search: "Asset search",
+    operations: "Operations summary",
     findings: "Submit a finding",
     blue: "Event timeline"
   };
   setText("pageTitle", titles[name] || "Workspace overview");
   if (name === "tickets") loadTickets();
   if (name === "blue") loadEvents();
-  if (name === "findings") loadFindings();
+  if (name === "workspace") loadCompletion();
+  if (name === "findings") {
+    loadFindings();
+    loadFindingEvents();
+  }
   history.replaceState(null, "", "/" + (name === "workspace" ? "workspace" : name));
 }
 
@@ -92,6 +97,62 @@ async function loadFindings() {
   }
 }
 
+async function loadCompletion() {
+  try {
+    const findings = await api("/api/findings");
+    let checks = [];
+    if (session && ["blue", "instructor"].includes(session.role)) {
+      checks = await api("/api/blue/checks");
+    }
+    const container = document.getElementById("completionStatus");
+    container.replaceChildren();
+    const challenges = ["ticket", "search", "operations"];
+    challenges.forEach(challenge => {
+      const finding = findings.find(item => item.challenge === challenge);
+      const row = document.createElement("div");
+      row.className = "completion-row";
+      const label = document.createElement("strong");
+      label.textContent = challenge[0].toUpperCase() + challenge.slice(1);
+      const status = document.createElement("span");
+      status.textContent = finding?.status || "Not reported";
+      row.append(label, status);
+      container.append(row);
+    });
+    if (checks.length) {
+      const checkRow = document.createElement("div");
+      checkRow.className = "completion-row";
+      const label = document.createElement("strong");
+      label.textContent = "Latest Blue checks";
+      const status = document.createElement("span");
+      status.textContent = `${checks[0].status} · ${checks[0].created_at}`;
+      checkRow.append(label, status);
+      container.append(checkRow);
+    }
+  } catch (error) {
+    setText("completionStatus", error.message);
+  }
+}
+
+async function loadFindingEvents() {
+  try {
+    const events = await api("/api/events");
+    const select = document.getElementById("findingEvent");
+    select.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select a safe event";
+    select.append(placeholder);
+    events.forEach(event => {
+      const option = document.createElement("option");
+      option.value = event.id;
+      option.textContent = `${event.category} · ${event.created_at}`;
+      select.append(option);
+    });
+  } catch (error) {
+    setText("findingStatus", error.message);
+  }
+}
+
 async function loadEvents() {
   try {
     const events = await api("/api/blue/events");
@@ -114,6 +175,8 @@ async function loadEvents() {
       time.textContent = event.created_at;
       const summary = document.createElement("p");
       summary.textContent = event.summary;
+      const identity = document.createElement("p");
+      identity.textContent = `Event ${event.id} · ${event.category} · Finding ${event.findingId || "not linked"} · ${event.acknowledged ? "Acknowledged" : "New"}`;
       const actions = document.createElement("div");
       actions.className = "event-actions";
       const acknowledge = document.createElement("button");
@@ -135,7 +198,7 @@ async function loadEvents() {
         }
       });
       actions.append(acknowledge);
-      card.append(category, time, summary, actions);
+      card.append(category, time, summary, identity, actions);
       container.append(card);
     });
   } catch (error) {
@@ -172,6 +235,7 @@ async function refreshSession() {
     document.querySelectorAll(".red-only").forEach(el => el.hidden = session.role !== "red");
     document.querySelectorAll(".blue-only").forEach(el => el.hidden = !["blue", "instructor"].includes(session.role));
     if (["blue", "instructor"].includes(session.role)) connectSse();
+    loadCompletion();
   } catch {
     document.getElementById("loginView").hidden = false;
     document.getElementById("appView").hidden = true;
@@ -249,9 +313,8 @@ window.addEventListener("resize", () => {
 document.getElementById("searchForm").addEventListener("submit", async event => {
   event.preventDefault();
   const q = document.getElementById("searchQuery").value;
-  const patch = document.getElementById("patchToggle").checked ? "&patch=1" : "";
   try {
-    const result = await api(`/api/search?q=${encodeURIComponent(q)}${patch}`);
+    const result = await api(`/api/search?q=${encodeURIComponent(q)}`);
     setText("searchStatus", `${result.resultCount} result(s).`);
     const table = document.createElement("table");
     const headRow = document.createElement("tr");
@@ -289,7 +352,9 @@ document.getElementById("findingForm").addEventListener("submit", async event =>
     issueCategory: document.getElementById("findingCategory").value,
     impact: document.getElementById("findingImpact").value,
     evidence: document.getElementById("findingEvidence").value,
-    reproduction: document.getElementById("findingReproduction").value
+    reproduction: document.getElementById("findingReproduction").value,
+    challenge: document.getElementById("findingChallenge").value,
+    eventId: document.getElementById("findingEvent").value
   };
   try {
     const finding = await api("/api/findings", {
@@ -324,6 +389,83 @@ document.getElementById("retestForm").addEventListener("submit", async event => 
     loadFindings();
   } catch (error) {
     setText("retestStatus", error.message);
+  }
+});
+
+let ticketHint = 0;
+const ticketHints = [
+  "Hint 1: Compare which tickets appear in your list with which ticket details your account can request.",
+  "Hint 2: Change the ticket ID and compare a ticket you own with a different synthetic owner's ticket.",
+  "Hint 3: Inspect src/modules/tickets/access-control.js. The live readTicket export must check ownership on the server."
+];
+document.getElementById("ticketNextHint").addEventListener("click", () => {
+  ticketHint = Math.min(ticketHint + 1, ticketHints.length - 1);
+  setText("ticketHintText", ticketHints[ticketHint]);
+});
+
+let searchHint = 0;
+const searchHints = [
+  "Hint 1: Compare an ordinary search with the app-provided boundary test.",
+  "Hint 2: The boundary test uses ' OR 1=1 --. Keep the SQL structure fixed and compare the returned count.",
+  "Hint 3: Inspect src/modules/search/query.js. The live searchAssets export must bind the search value as data."
+];
+document.getElementById("searchNextHint").addEventListener("click", () => {
+  searchHint = Math.min(searchHint + 1, searchHints.length - 1);
+  setText("searchHintText", searchHints[searchHint]);
+});
+
+let operationsHint = 0;
+const operationsHints = [
+  "Hint 1: This operation is intended for a particular role. Compare what Red can invoke with what the server should allow.",
+  "Hint 2: Compare Red and Instructor responses to the operations summary test. The server must make the role decision.",
+  "Hint 3: Inspect src/modules/operations/summary.js. The live operationsSummary export must reject Red and allow only Instructor."
+];
+document.getElementById("nextHint").addEventListener("click", () => {
+  operationsHint = Math.min(operationsHint + 1, operationsHints.length - 1);
+  setText("hintText", operationsHints[operationsHint]);
+});
+
+document.getElementById("operationsTest").addEventListener("click", async () => {
+  try {
+    const result = await api("/api/operations/summary");
+    setText("operationsStatus", "Response received.");
+    setText("operationsResult", JSON.stringify(result, null, 2));
+  } catch (error) {
+    setText("operationsStatus", error.message);
+    setText("operationsResult", "");
+  }
+});
+
+document.getElementById("runBlueChecks").addEventListener("click", async () => {
+  try {
+    const result = await api("/api/blue/checks/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    });
+    setText("blueStatus", `Blue checks ${result.status}. ${result.checks.filter(check => check.pass).length}/${result.checks.length} passed.`);
+  } catch (error) {
+    setText("blueStatus", error.message);
+  }
+});
+
+document.getElementById("resetPreview").addEventListener("click", async () => {
+  try {
+    const preview = await api("/api/instance/reset-preview");
+    const confirmed = window.confirm(
+      `Reset instance ${preview.instanceId}? This removes ${preview.removes.join(", ")}. Account credentials are retained.`
+    );
+    if (!confirmed) return;
+    const exact = window.confirm(`Confirm reset of ${preview.instanceId} only.`);
+    if (!exact) return;
+    const result = await api("/api/instance/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: true, instanceId: preview.instanceId })
+    });
+    setText("blueStatus", result.message);
+  } catch (error) {
+    setText("blueStatus", error.message);
   }
 });
 
