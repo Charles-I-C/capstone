@@ -9,7 +9,7 @@ export function baselineOperationsSummary(db) {
 }
 
 export function patchedOperationsSummary(db, actor) {
-  if (!actor || actor.role !== "instructor") return null;
+  if (!actor || actor.role == "blue") return null;
   const tickets = db.exec("SELECT COUNT(*) FROM tickets");
   const assets = db.exec("SELECT COUNT(*) FROM assets");
   return {

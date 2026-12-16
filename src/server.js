@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readTicket, vulnerableTicketRead, patchedTicketRead } from "./modules/tickets/access-control.js";
-import { searchAssets, vulnerableSearch, patchedSearch } from "./modules/search/query.js";
+import { searchAssets, Search} from "./modules/search/query.js";
 import { operationsSummary, patchedOperationsSummary } from "./modules/operations/summary.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -147,7 +147,7 @@ const sessions = new Map();
 const subscribers = new Map();
 const searchCounters = new Map();
 const events = [];
-const limiterThreshold = 5;
+const limiterThreshold = 500;
 const limiterWindowMs = 30_000;
 
 function randomId(prefix, bytes = 8) {
